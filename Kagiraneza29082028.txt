@@ -1,0 +1,179 @@
+NAME: Kagiraneza Egide
+Student ID: 29082028
+Cohort C
+
+Case Study 2
+
+7.24
+
+MariaDB [(none)]> CREATE DATABASE Individual;
+Query OK, 1 row affected (0.012 sec)
+
+MariaDB [(none)]> USE Individual;
+Database changed
+
+MariaDB [individual]> CREATE TABLE Department(deptNo INT PRIMARY KEY,deptName  VARCHAR(50) NOT NULL,mgrEmpNo  INT UNIQUE);
+Query OK, 0 rows affected (0.039 sec)
+
+MariaDB [individual]> CREATE TABLE Employee (empNo INT PRIMARY KEY, fName VARCHAR(30) NOT NULL, lName     VARCHAR(30) NOT NULL,
+    -> address VARCHAR(100), DOB DATE, sex CHAR(1) CHECK (sex IN ('M','F')),
+    -> position  VARCHAR(30) CHECK (position IN ('Manager','Team Leader','Analyst','Software Developer')),
+    -> deptNo INT, FOREIGN KEY (deptNo) REFERENCES Department(deptNo));
+Query OK, 0 rows affected (0.040 sec)
+
+MariaDB [individual]> CREATE TABLE Project (projNo INT PRIMARY KEY, projName VARCHAR(50) UNIQUE, deptNo INT, FOREIGN KEY (deptNo) REFERENCES Department(deptNo) );
+Query OK, 0 rows affected (0.032 sec)
+
+MariaDB [individual]> CREATE TABLE WorksOn (empNo INT,projNo INT,dateWorked DATE,hoursWorked INT CHECK (hoursWorked BETWEEN 0 AND 40),
+    -> PRIMARY KEY (empNo, projNo, dateWorked),
+    -> FOREIGN KEY (empNo) REFERENCES Employee(empNo),
+    -> FOREIGN KEY (projNo) REFERENCES Project(projNo));
+Query OK, 0 rows affected (0.008 sec)
+
+MariaDB [individual]> ALTER TABLE Department ADD FOREIGN KEY (mgrEmpNo) REFERENCES Employee(empNo);
+Query OK, 0 rows affected (0.051 sec)
+Records: 0  Duplicates: 0  Warnings: 0
+
+
+MariaDB [individual]> INSERT INTO Department (deptNo, deptName, mgrEmpNo) VALUES (1,'IT',NULL),(2,'Finance', NULL),(3,'Planning',NULL),(4,'HR',NULL),(5,'Marketing',NULL),(6,'Operations',NULL);
+Query OK, 6 rows affected (0.007 sec)
+Records: 6  Duplicates: 0  Warnings: 0
+
+MariaDB [individual]> INSERT INTO Employee (empNo, fName, lName, address, DOB, sex, position, deptNo) VALUES
+    -> (1, 'Egide', 'Ganza', 'KG 11 Ave, Kigali, Rwanda', '1985-03-12', 'M', 'Manager', 1),
+    -> (2, 'Aline', 'Uwase', 'KN 4 Rd, Kigali, Rwanda', '1993-07-22', 'F', 'Analyst', 1),
+    -> (3, 'Kwame', 'Mensah', 'Spintex Road, Accra, Ghana', '1982-11-05', 'M', 'Manager', 2),
+    -> (4, 'Ama', 'Boateng', 'East Legon, Accra, Ghana', '1990-09-15', 'F', 'Team Leader', 2),
+    -> (5, 'Claudine', 'Mukamana', 'Remera, Kigali, Rwanda', '1988-02-28', 'F', 'Manager', 3),
+    -> (6, 'Kofi', 'Owusu', 'Tema, Accra, Ghana', '1995-04-10', 'M', 'Software Developer', 4),
+    -> (7, 'Yvonne', 'Ishimwe', 'Kacyiru, Kigali, Rwanda', '1996-12-01', 'F', 'Analyst', 5);
+Query OK, 7 rows affected (0.005 sec)
+Records: 7  Duplicates: 0  Warnings: 0
+
+MariaDB [individual]> UPDATE Department SET mgrEmpNo = 1 WHERE deptNo = 1;
+Query OK, 1 row affected (0.004 sec)
+Rows matched: 1  Changed: 1  Warnings: 0
+
+MariaDB [individual]> UPDATE Department SET mgrEmpNo = 3 WHERE deptNo = 2;
+Query OK, 1 row affected (0.001 sec)
+Rows matched: 1  Changed: 1  Warnings: 0
+
+MariaDB [individual]> UPDATE Department SET mgrEmpNo = 5 WHERE deptNo = 3;
+Query OK, 1 row affected (0.005 sec)
+Rows matched: 1  Changed: 1  Warnings: 0
+
+MariaDB [individual]> INSERT INTO Project (projNo, projName, deptNo) VALUES
+    -> (1, 'ERP System Upgrade', 1),
+    -> (2, 'Cloud Migration', 1),
+    -> (3, 'Budget Forecasting Tool', 2),
+    -> (4, 'Rural Development Plan', 3),
+    -> (5, 'Staff Wellness Program', 4),
+    -> (6, 'Market Expansion Ghana-Rwanda', 5);
+Query OK, 6 rows affected (0.007 sec)
+Records: 6  Duplicates: 0  Warnings: 0
+
+MariaDB [individual]> INSERT INTO WorksOn (empNo, projNo, dateWorked, hoursWorked) VALUES
+    -> (1, 2, '2026-02-15', 20),
+    -> (2, 1, '2026-01-12', 30),
+    -> (3, 3, '2026-03-01', 40),
+    -> (4, 3, '2026-03-05', 25),
+    -> (5, 4, '2026-04-10', 38),
+    -> (6, 5, '2026-05-01', 22);
+Query OK, 6 rows affected (0.005 sec)
+Records: 6  Duplicates: 0  Warnings: 0
+
+7.25
+
+MariaDB [individual]> CREATE VIEW FemaleManagedProjects AS SELECT p.projNo, p.projName, p.deptNo FROM Project p
+    -> JOIN Department d ON p.deptNo = d.deptNo JOIN Employee e ON d.mgrEmpNo = e.empNo WHERE e.sex = 'F' ORDER BY p.projNo;
+Query OK, 0 rows affected (0.039 sec)
+
+
+7.26
+
+MariaDB [individual]> CREATE VIEW EmpProjectDetails AS SELECT   e.empNo,e.fName, e.lName,  p.projName,  w.hoursWorked
+    -> FROM Employee e JOIN WorksOn w  ON e.empNo = w.empNo JOIN Project p ON w.projNo = p.projNo;
+Query OK, 0 rows affected (0.008 sec)
+
+MariaDB [individual]> SELECT * FROM EmpProjectDetails;
++-------+----------+----------+-------------------------+-------------+
+| empNo | fName    | lName    | projName                | hoursWorked |
++-------+----------+----------+-------------------------+-------------+
+|     1 | Egide    | Ganza    | Cloud Migration         |          20 |
+|     2 | Aline    | Uwase    | ERP System Upgrade      |          30 |
+|     3 | Kwame    | Mensah   | Budget Forecasting Tool |          40 |
+|     4 | Ama      | Boateng  | Budget Forecasting Tool |          25 |
+|     5 | Claudine | Mukamana | Rural Development Plan  |          38 |
+|     6 | Kofi     | Owusu    | Staff Wellness Program  |          22 |
++-------+----------+----------+-------------------------+-------------+
+6 rows in set (0.011 sec)
+
+
+7.27
+
+
+MariaDB [individual]> CREATE VIEW EmpProject(empNo, projNo, totalHours) AS SELECT w.empNo, w.projNo, SUM(w.hoursWorked)
+    -> FROM Employee e, Project p, WorksOn w WHERE e.empNo = w.empNo AND p.projNo = w.projNo GROUP BY w.empNo, w.projNo;
+Query OK, 0 rows affected (0.032 sec)
+
+a)
+
+MariaDB [individual]> SELECT * FROM EmpProject;
++-------+--------+------------+
+| empNo | projNo | totalHours |
++-------+--------+------------+
+|     1 |      2 |         20 |
+|     2 |      1 |         30 |
+|     3 |      3 |         40 |
+|     4 |      3 |         25 |
+|     5 |      4 |         38 |
+|     6 |      5 |         22 |
++-------+--------+------------+
+6 rows in set (0.006 sec)
+
+b)
+
+MariaDB [individual]> SELECT  projNo FROM EmpProject WHERE projNo='SCCS';
+Empty set, 1 warning (0.007 sec)
+
+c.
+
+MariaDB [individual]> SELECT COUNT(projNo) FROM EmpProject WHERE empNo = 'E1';
++---------------+
+| COUNT(projNo) |
++---------------+
+|             0 |
++---------------+
+1 row in set (0.005 sec)
+
+d.
+
+MariaDB [individual]> SELECT  empNo, totalHours FROM EmpProject GROUP BY empNo;
++-------+------------+
+| empNo | totalHours |
++-------+------------+
+|     1 |         20 |
+|     2 |         30 |
+|     3 |         40 |
+|     4 |         25 |
+|     5 |         38 |
+|     6 |         22 |
++-------+------------+
+6 rows in set (0.005 sec)
+
+
+
+2.78
+
+
+ExpensiveParts contains the unique part numbers with the highest contracts, those over £1000. How it can be maintained depends on the operation:
+
+Insertion. The view is updated by adding the partNo to it if the partNo doesn't exist in the view and the partCost > 1000. This only needs the tuple inserted, no access to Part is needed.
+Update from ≤1000 to >1000. Same as insertion: If partNo is missing add it to the view with only the new value in the updated tuple.
+Deletion of a tuple that qualifies or the removal of a tuple from >1000 to ≤1000. The hard case is this one. It's unclear from that single tuple whether the part should leave the view or not; another contract might still charge more than £1000 for the part. Normally this requires querying Part to check.
+
+Avoiding that query. Keep an auxiliary count, per partNo, of the number of tuples that are currently "qualifying" (i.e. cost>1000). It is incremented by qualifying insertions or by any update that crosses up (or down for deletions) and decremented by any update that crosses down (or up for deletions) and by qualifying deletions. Remove partNo from the view only when the number of partNo is 0. This counter can be used to maintain every case, even in case of deletion, without re-querying to Part.
+
+
+
+
